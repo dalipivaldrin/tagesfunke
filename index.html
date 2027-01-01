@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Gratis-Widget für das iPhone: motivierende Sprüche auf dem Sperrbildschirm.">
-<title>Tagesfunke – Motivation auf deinem Sperrbildschirm</title>
+<meta name="description" content="Gratis-Widget für das iPhone: 1000 positive Sprüche auf dem Sperrbildschirm, in zwölf Sprachen.">
+<title>Tagesfunke</title>
 <style>
 :root{--tief:#101a3a;--nacht:#1b2857;--hell:#fff6e9;--glut:#ff9d4d;--leise:#b9c3e6}
 *{box-sizing:border-box}
@@ -16,15 +16,17 @@ p{margin:0 0 14px}.leise{color:var(--leise)}
 a{color:var(--glut)}
 .telefon{width:min(300px,100%);aspect-ratio:9/17;margin:auto;border-radius:44px;border:9px solid #060a18;padding:44px 22px;text-align:center;background:linear-gradient(170deg,#33478f,#8a4f86 60%,#ff9d4d);color:#fff;display:flex;flex-direction:column}
 .uhr{font-size:4.6rem;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
-.sperr{margin:14px auto 0;min-height:66px;font-weight:600;font-size:.98rem;line-height:1.3;text-align:left;width:88%}
-.klein{margin-top:auto;border-radius:22px;padding:14px;min-height:118px;text-align:left;font-weight:700;font-size:1.02rem;line-height:1.25;display:flex;flex-direction:column;justify-content:center}
+.sperr{margin:14px auto 0;min-height:66px;font-weight:600;font-size:.98rem;line-height:1.3;text-align:start;width:88%}
+.klein{margin-top:auto;border-radius:22px;padding:14px;min-height:118px;text-align:start;font-weight:700;font-size:1.02rem;line-height:1.25;display:flex;flex-direction:column;justify-content:center}
 .klein small{font-weight:500;opacity:.75;margin-bottom:4px}
 .wahl{display:grid;gap:14px;margin-bottom:20px}
 label{display:grid;gap:5px;font-size:.95rem;color:var(--leise)}
 select,input,button{font:inherit;min-height:48px;border-radius:12px;padding:10px 14px;border:1px solid #47578f;background:var(--nacht);color:var(--hell);width:100%}
 button{background:var(--glut);color:#2b1400;border:0;font-weight:700;cursor:pointer}
 :focus-visible{outline:3px solid #fff;outline-offset:2px}
-ol{padding-left:1.3em;margin:0}li{margin-bottom:10px}
+ol{padding-inline-start:1.3em;margin:0}li{margin-bottom:10px}
+.sprachwahl{max-width:220px;margin-bottom:26px}
+[lang=hi] h1,[lang=ar] h1{line-height:1.3;letter-spacing:0}
 #meldung{min-height:1.5em;margin-top:10px}
 @media(min-width:800px){main{grid-template-columns:1.1fr .9fr;align-items:start;padding-top:64px}.telefon{grid-column:2;grid-row:1/4;position:sticky;top:40px}}
 </style>
@@ -32,79 +34,102 @@ ol{padding-left:1.3em;margin:0}li{margin-bottom:10px}
 <body>
 <main>
   <section>
-    <h1>Motivation, jedes Mal, wenn du aufs Handy schaust.</h1>
-    <p>Tagesfunke bringt dir motivierende Sprüche auf den Sperrbildschirm deines iPhones. Gratis, ohne Werbung und ohne Konto.</p>
-    <p class="leise"><span id="anzahl">300</span> eigene Sprüche in sechs Themen. Deine eigenen kannst du dazunehmen.</p>
+    <label class="sprachwahl"><span data-t="sprache">Sprache</span><select id="sprache"></select></label>
+    <h1 data-t="titel">Schöne Worte, jedes Mal, wenn du aufs Handy schaust.</h1>
+    <p data-t="intro"></p>
+    <p class="leise" id="anzahl"></p>
   </section>
-  <div class="telefon" role="img" aria-label="Vorschau auf einem iPhone">
+  <div class="telefon" role="img" aria-label="iPhone">
     <div class="uhr" id="uhr">9:41</div>
-    <div class="sperr" id="v-sperr">Fang klein an. Aber fang an.</div>
-    <div class="klein" id="v-klein"><small id="v-name" hidden></small><span id="v-text">Fang klein an. Aber fang an.</span></div>
+    <div class="sperr" id="v-sperr"></div>
+    <div class="klein" id="v-klein"><small id="v-name" hidden></small><span id="v-text"></span></div>
   </div>
   <section>
-    <h2>Mach es zu deinem</h2>
+    <h2 data-t="anpassen"></h2>
     <div class="wahl">
-      <label>Thema<select id="kategorie"><option>Alle</option></select></label>
-      <label>Neuer Spruch<select id="stunden"><option value="1">Jede Stunde</option><option value="3" selected>Alle 3 Stunden</option><option value="6">Alle 6 Stunden</option><option value="24">Einmal am Tag</option></select></label>
-      <label>Farbe (Home-Bildschirm)<select id="farbe"></select></label>
-      <label>Dein Name (freiwillig)<input id="name" maxlength="20" autocomplete="given-name"></label>
+      <label><span data-t="thema"></span><select id="kategorie"></select></label>
+      <label><span data-t="wechsel"></span><select id="stunden"></select></label>
+      <label><span data-t="farbe"></span><select id="farbe"></select></label>
+      <label><span data-t="deinName"></span><input id="name" maxlength="20" autocomplete="given-name"></label>
     </div>
-    <button id="kopieren" type="button">Mein Widget kopieren</button>
+    <button id="kopieren" type="button" data-t="kopieren"></button>
     <p id="meldung" role="status"></p>
   </section>
   <section>
-    <h2>So kommt es aufs iPhone</h2>
-    <ol>
-      <li>Lade die Gratis-App <a href="https://apps.apple.com/app/scriptable/id1405459188">Scriptable</a> aus dem App Store.</li>
-      <li>Tippe hier auf «Mein Widget kopieren».</li>
-      <li>Öffne Scriptable, tippe auf <b>+</b> und füge alles ein. Nenne das Skript «Tagesfunke».</li>
-      <li>Tippe auf Play. Im Menü siehst du die Vorschau und kannst alles ändern.</li>
-      <li>Halte den Sperrbildschirm gedrückt: Anpassen → Sperrbildschirm → Widget hinzufügen → Scriptable. Nimm das breite Widget, tippe es an und wähle «Tagesfunke».</li>
-    </ol>
-    <p class="leise" style="margin-top:16px">Für den Home-Bildschirm fügst du ein Scriptable-Widget hinzu, hältst es gedrückt und wählst unter «Widget bearbeiten» das Skript. Wann genau der Spruch wechselt, entscheidet iOS mit. Es kann also etwas später sein.</p>
-    <p><a href="https://github.com/dalipivaldrin/tagesfunke">Code auf GitHub</a></p>
+    <h2 data-t="anleitung"></h2>
+    <ol><li id="s1"></li><li data-t="s2"></li><li data-t="s3"></li><li data-t="s4"></li><li data-t="s5"></li></ol>
+    <p class="leise" style="margin-top:16px" data-t="hinweis"></p>
+    <p><a href="https://github.com/dalipivaldrin/tagesfunke">GitHub</a></p>
   </section>
 </main>
 <script>
 const $ = (id) => document.getElementById(id);
 const FARBEN = { Nacht: ['#101a3a','#2b3f7a','#fff'], Sonne: ['#ff8a3d','#ffc15e','#3a1c00'], Wald: ['#0f3d2e','#2e7d5b','#fff'], Beere: ['#4a1242','#a23b72','#fff'], Papier: ['#f6f1e7','#e6dcc8','#2b2620'] };
-let daten = { Anfangen: ['Fang klein an. Aber fang an.'] }, code = '', nr = 0;
-$('farbe').append(...Object.keys(FARBEN).map((f) => new Option(f)));
+const STUNDEN = [0.5, 1, 3, 6, 24];
+const SPRACHEN = { de: 'Deutsch', en: 'English', fr: 'Français', it: 'Italiano', es: 'Español', pt: 'Português', sq: 'Shqip', tr: 'Türkçe', ru: 'Русский', ar: 'العربية', hi: 'हिन्दी', zh: '中文' };
+let d = null, code = '', nr = Math.floor(Math.random() * 1000);
+
+$('sprache').append(...Object.entries(SPRACHEN).map(([k, v]) => new Option(v, k)));
+const wunsch = (new URLSearchParams(location.search).get('lang') || navigator.language || 'de').slice(0, 2);
+$('sprache').value = SPRACHEN[wunsch] ? wunsch : 'en';
+
+function fuellen(id, paare, standard) {
+  const alt = $(id).value || standard;
+  $(id).replaceChildren(...paare.map(([wert, text]) => new Option(text, wert)));
+  $(id).value = alt;
+}
+
+async function sprache() {
+  const c = $('sprache').value;
+  const neu = await (await fetch(`sprachen/${c}.json`)).json();
+  if (c !== $('sprache').value) return; // inzwischen wurde weitergewählt
+  d = neu;
+  document.documentElement.lang = c;
+  document.documentElement.dir = c === 'ar' ? 'rtl' : 'ltr';
+  document.title = `Tagesfunke – ${d.titel}`;
+  document.querySelectorAll('[data-t]').forEach((e) => { e.textContent = d[e.dataset.t]; });
+  $('anzahl').textContent = d.anzahl.replace('{n}', Object.values(d.sprueche).flat().length);
+  const link = Object.assign(document.createElement('a'), { href: 'https://apps.apple.com/app/scriptable/id1405459188', textContent: 'Scriptable' });
+  const [vor, nach] = d.s1.split('{app}');
+  $('s1').replaceChildren(vor, link, nach);
+  fuellen('kategorie', [['Alle', d.alle], ...Object.entries(d.themen)], 'Alle');
+  fuellen('stunden', STUNDEN.map((s, i) => [s, d.intervalle[i]]), '3');
+  fuellen('farbe', Object.keys(FARBEN).map((f, i) => [f, d.farben[i]]), 'Nacht');
+  $('meldung').textContent = '';
+  zeigen();
+}
 
 function zeigen() {
-  const k = $('kategorie').value;
-  const liste = k === 'Alle' ? Object.values(daten).flat() : daten[k];
-  const s = liste[(nr * 37) % liste.length];
+  if (!d) return;
+  const liste = d.sprueche[$('kategorie').value] || Object.values(d.sprueche).flat();
   const [a, b, c] = FARBEN[$('farbe').value];
-  $('v-sperr').textContent = $('v-text').textContent = s;
+  $('v-sperr').textContent = $('v-text').textContent = liste[(nr * 37) % liste.length];
   $('v-klein').style.cssText = `background:linear-gradient(${a},${b});color:${c}`;
   const n = $('name').value.trim();
-  $('v-name').hidden = !n; $('v-name').textContent = `Für ${n}`;
+  $('v-name').hidden = !n;
+  $('v-name').textContent = d.menue[8].replace('{name}', () => n);
 }
+$('sprache').addEventListener('input', sprache);
 ['kategorie', 'farbe', 'name'].forEach((id) => $(id).addEventListener('input', zeigen));
 setInterval(() => { nr++; zeigen(); }, 5000);
-const uhr = () => { const d = new Date(); $('uhr').textContent = `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; };
+const uhr = () => { const z = new Date(); $('uhr').textContent = `${z.getHours()}:${String(z.getMinutes()).padStart(2, '0')}`; };
 uhr(); setInterval(uhr, 10000);
 
-fetch('sprueche.json').then((r) => r.json()).then((d) => {
-  daten = d; $('anzahl').textContent = Object.values(d).flat().length;
-  $('kategorie').append(...Object.keys(d).map((k) => new Option(k))); zeigen();
-});
 // Schon beim Laden holen: Safari erlaubt Kopieren nur direkt beim Tippen.
 fetch('Tagesfunke.js').then((r) => { if (!r.ok) throw 0; return r.text(); }).then((t) => { code = t; }).catch(() => {});
 
 $('kopieren').addEventListener('click', async () => {
-  const start = { kategorie: $('kategorie').value, stunden: Number($('stunden').value), farbe: $('farbe').value, name: $('name').value.trim() };
+  const start = { sprache: $('sprache').value, kategorie: $('kategorie').value, stunden: Number($('stunden').value), farbe: $('farbe').value, name: $('name').value.trim() };
   const fertig = code.replace(/^const START = .*$/m, () => `const START = ${JSON.stringify(start)};`);
   try {
     if (!code) throw 0;
     await navigator.clipboard.writeText(fertig);
-    $('meldung').textContent = 'Kopiert. Jetzt in Scriptable einfügen.';
+    $('meldung').textContent = d.kopiert;
   } catch (e) {
-    $('meldung').textContent = 'Kopieren hat nicht geklappt. Lade die Seite neu oder kopiere Tagesfunke.js direkt auf GitHub.';
+    $('meldung').textContent = '⚠️ github.com/dalipivaldrin/tagesfunke → Tagesfunke.js';
   }
 });
-zeigen();
+sprache();
 </script>
 </body>
 </html>

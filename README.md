@@ -1,13 +1,14 @@
 # Tagesfunke 🔥
 
-**Motivation, jedes Mal, wenn du aufs Handy schaust.** Ein Gratis-Widget für das iPhone mit motivierenden Sprüchen auf dem Sperrbildschirm und dem Home-Bildschirm.
+**Schöne Worte, jedes Mal, wenn du aufs Handy schaust.** Ein Gratis-Widget für das iPhone mit positiven Sprüchen auf dem Sperrbildschirm und dem Home-Bildschirm.
 
 **▶ Anpassen und installieren:** https://dalipivaldrin.github.io/tagesfunke/
 
 ## Was es kann
 
-- 300 eigene, kurze Sprüche in sechs Themen: Anfangen, Dranbleiben, Mut, Ruhe, Lernen, Freude
-- Neuer Spruch jede Stunde, alle 3 oder 6 Stunden oder einmal am Tag
+- 1000 eigene, kurze Sprüche auf Deutsch in elf Themen: Liebe, Freundschaft, Guten Morgen, Freude, Selbstvertrauen, Anfangen, Dranbleiben, Ruhe, Lernen, Sport, Ziele
+- Zwölf Sprachen: Deutsch, Englisch, Französisch, Italienisch, Spanisch, Portugiesisch, Albanisch, Türkisch, Russisch, Arabisch, Hindi, Chinesisch (je 110 Sprüche ausser Deutsch)
+- Neuer Spruch jede halbe Stunde, jede Stunde, alle 3 oder 6 Stunden oder einmal am Tag
 - Fünf Farben, dein Name und deine eigenen Sprüche
 - Funktioniert auch ohne Internet, sobald die Sprüche einmal geladen sind
 - Keine Werbung, kein Konto, keine Datensammlung. Einstellungen bleiben auf deinem iPhone.
@@ -19,7 +20,7 @@
 3. In Scriptable auf **+** tippen, einfügen, «Tagesfunke» nennen und starten
 4. Auf dem Sperr- oder Home-Bildschirm ein Scriptable-Widget hinzufügen und «Tagesfunke» auswählen
 
-Tipp: Mit dem Widget-Parameter (z. B. `Mut`) bekommt jedes Widget sein eigenes Thema.
+Tipp: Mit dem Widget-Parameter (z. B. `Liebe`) bekommt jedes Widget sein eigenes Thema.
 
 ## Wie es funktioniert
 
@@ -32,6 +33,8 @@ node --test tests/tagesfunke.test.js
 ```
 
 ## Grenzen
+
+Die Übersetzungen hat KI erstellt, Muttersprachler haben sie noch nicht geprüft. Korrekturen sind willkommen: Jede Sprache ist eine Datei in `sprachen/`.
 
 iOS entscheidet selbst, wann ein Widget neu gezeichnet wird. Der Wechsel kann sich deshalb etwas verzögern. Sperrbildschirm-Widgets brauchen iOS 16 oder neuer.
 

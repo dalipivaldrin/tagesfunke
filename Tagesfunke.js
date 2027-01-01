@@ -2,13 +2,13 @@
 // These must be at the very top of the file. Do not edit.
 // icon-color: orange; icon-glyph: fire;
 
-// Tagesfunke – personalisierbares Motivations-Widget für das iPhone
+// Tagesfunke – personalisierbares Widget mit positiven Sprüchen für das iPhone
 // https://github.com/dalipivaldrin/tagesfunke
 
 // Starteinstellungen. Später änderst du alles im Menü (Skript in Scriptable antippen).
-const START = {"kategorie":"Alle","stunden":3,"farbe":"Nacht","name":""};
+const START = {"sprache":"de","kategorie":"Alle","stunden":3,"farbe":"Nacht","name":""};
 
-const QUELLE = "https://raw.githubusercontent.com/dalipivaldrin/tagesfunke/main/sprueche.json";
+const QUELLE = "https://raw.githubusercontent.com/dalipivaldrin/tagesfunke/main/sprachen/";
 
 const FARBEN = {
   Nacht: ["#101a3a", "#2b3f7a", "#ffffff"],
@@ -17,12 +17,20 @@ const FARBEN = {
   Beere: ["#4a1242", "#a23b72", "#ffffff"],
   Papier: ["#f6f1e7", "#e6dcc8", "#2b2620"],
 };
-const INTERVALLE = { "Jede Stunde": 1, "Alle 3 Stunden": 3, "Alle 6 Stunden": 6, "Einmal am Tag": 24 };
+const STUNDEN = [0.5, 1, 3, 6, 24];
+const SPRACHEN = { de: "Deutsch", en: "English", fr: "Français", it: "Italiano", es: "Español", pt: "Português", sq: "Shqip", tr: "Türkçe", ru: "Русский", ar: "العربية", hi: "हिन्दी", zh: "中文" };
 
 // Reserve, falls beim ersten Start kein Internet da ist
 const RESERVE = {
-  Anfangen: ["Fang klein an. Aber fang an.", "Zehn Minuten sind mehr als gar nichts."],
-  Ruhe: ["Atme aus. Länger als ein.", "Eins nach dem anderen. Wirklich eins."],
+  sprache: "Sprache", thema: "Thema", alle: "Alle", wechsel: "Neuer Spruch", farbe: "Farbe",
+  intervalle: ["Jede halbe Stunde", "Jede Stunde", "Alle 3 Stunden", "Alle 6 Stunden", "Einmal am Tag"],
+  farben: Object.keys(FARBEN),
+  menue: ["Vorschau", "Name", "Eigenen Spruch hinzufügen", "Eigene Sprüche löschen", "Eigene Sprüche", "Zurück", "Speichern", "Abbrechen", "Für {name}"],
+  themen: { Anfangen: "Anfangen", Freude: "Freude" },
+  sprueche: {
+    Anfangen: ["Fang klein an. Aber fang an.", "Zehn Minuten sind mehr als gar nichts."],
+    Freude: ["Schau hoch. Der Himmel ist gratis.", "Gute Laune darf grundlos sein."],
+  },
 };
 
 const fm = FileManager.local();
@@ -36,27 +44,29 @@ function lesen(name, standard) {
 }
 const schreiben = (name, wert) => fm.writeString(pfad(name), JSON.stringify(wert));
 
-// Sprüche höchstens einmal pro Woche neu laden, sonst aus dem Speicher
-async function sprueche() {
-  const lokal = lesen("sprueche", null);
+// Jede Sprache höchstens einmal pro Woche neu laden, sonst aus dem Speicher
+async function laden(sprache) {
+  const lokal = lesen(`sprache-${sprache}`, null);
   const woche = 7 * 24 * 3600 * 1000;
   if (lokal && Date.now() - lokal.zeit < woche) return lokal.daten;
   try {
-    const anfrage = new Request(QUELLE);
+    const anfrage = new Request(`${QUELLE}${sprache}.json`);
     anfrage.timeoutInterval = 8;
     const daten = await anfrage.loadJSON();
-    if (!Array.isArray(daten.Anfangen)) throw new Error("Unerwartetes Format");
-    schreiben("sprueche", { zeit: Date.now(), daten });
+    if (!daten.sprueche || !daten.themen) throw new Error("Unerwartetes Format");
+    schreiben(`sprache-${sprache}`, { zeit: Date.now(), daten });
     return daten;
   } catch (e) {
     return lokal ? lokal.daten : RESERVE;
   }
 }
 
-function auswahl(daten, eigene, kategorie) {
-  if (kategorie === "Eigene" && eigene.length) return eigene;
-  if (daten[kategorie]) return daten[kategorie];
-  return Object.values(daten).flat().concat(eigene);
+// Thema darf der interne Name oder der Name in der gewählten Sprache sein
+function auswahl(daten, eigene, wunsch) {
+  if (wunsch === "Eigene" && eigene.length) return eigene;
+  const thema = Object.keys(daten.themen).find((k) => k === wunsch || daten.themen[k] === wunsch);
+  if (thema) return daten.sprueche[thema];
+  return Object.values(daten.sprueche).flat().concat(eigene);
 }
 
 const ggt = (a, b) => (b ? ggt(b, a % b) : a);
@@ -81,7 +91,8 @@ function naechsterWechsel(jetzt, stunden) {
   return new Date(ende + jetzt.getTimezoneOffset() * 60000);
 }
 
-function bauen(spruch, einst, familie) {
+function bauen(spruch, einst, familie, daten) {
+  const rechts = einst.sprache === "ar";
   const w = new ListWidget();
   w.refreshAfterDate = naechsterWechsel(new Date(), einst.stunden);
 
@@ -96,6 +107,7 @@ function bauen(spruch, einst, familie) {
     t.font = Font.semiboldSystemFont(14);
     t.minimumScaleFactor = 0.6;
     t.lineLimit = familie === "accessoryInline" ? 1 : 3;
+    if (rechts) t.rightAlignText();
     return w;
   }
 
@@ -107,7 +119,7 @@ function bauen(spruch, einst, familie) {
   w.setPadding(14, 14, 14, 14);
 
   if (einst.name) {
-    const gruss = w.addText(`Für ${einst.name}`);
+    const gruss = w.addText(daten.menue[8].replace("{name}", () => einst.name));
     gruss.font = Font.mediumSystemFont(12);
     gruss.textColor = new Color(schrift, 0.75);
     gruss.lineLimit = 1;
@@ -117,72 +129,88 @@ function bauen(spruch, einst, familie) {
   t.font = Font.boldRoundedSystemFont({ small: 17, medium: 21 }[familie] || 30);
   t.textColor = new Color(schrift);
   t.minimumScaleFactor = 0.5;
+  if (rechts) t.rightAlignText();
   w.addSpacer();
   return w;
 }
 
-async function waehlen(titel, optionen) {
+// Gibt die Nummer der gewählten Zeile zurück, -1 bei Abbruch
+async function waehlen(titel, zeilen, zurueck) {
   const a = new Alert();
   a.title = titel;
-  optionen.forEach((o) => a.addAction(o));
-  a.addCancelAction("Zurück");
-  const i = await a.presentSheet();
-  return i < 0 ? null : optionen[i];
+  zeilen.forEach((z) => a.addAction(z));
+  a.addCancelAction(zurueck);
+  return a.presentSheet();
 }
 
-async function eingeben(titel, hinweis, wert) {
+async function eingeben(titel, wert, daten) {
   const a = new Alert();
   a.title = titel;
-  a.message = hinweis;
   a.addTextField("", wert);
-  a.addAction("Speichern");
-  a.addCancelAction("Abbrechen");
+  a.addAction(daten.menue[6]);
+  a.addCancelAction(daten.menue[7]);
   return (await a.presentAlert()) < 0 ? null : a.textFieldValue(0).trim();
 }
 
-async function menue(daten) {
-  for (;;) {
-    const einst = { ...START, ...lesen("einstellungen", {}) };
-    const eigene = lesen("eigene", []);
-    const wahl = await waehlen("Tagesfunke", [
-      "Vorschau", `Thema: ${einst.kategorie}`, `Wechsel: alle ${einst.stunden} Std.`,
-      `Farbe: ${einst.farbe}`, `Name: ${einst.name || "keiner"}`,
-      "Eigenen Spruch hinzufügen", `Eigene Sprüche löschen (${eigene.length})`,
-    ]);
-    if (wahl === null) return;
+const einstellungen = () => ({ ...START, ...lesen("einstellungen", {}) });
+const aktuellerSpruch = (daten, einst, thema) =>
+  spruchFuer(auswahl(daten, lesen("eigene", []), thema), zeitfenster(new Date(), einst.stunden));
 
-    if (wahl === "Vorschau") {
-      const s = spruchFuer(auswahl(daten, eigene, einst.kategorie), zeitfenster(new Date(), einst.stunden));
-      await bauen(s, einst, "medium").presentMedium();
-    } else if (wahl.startsWith("Thema")) {
-      const k = await waehlen("Thema", ["Alle", ...Object.keys(daten), ...(eigene.length ? ["Eigene"] : [])]);
-      if (k) schreiben("einstellungen", { ...einst, kategorie: k });
-    } else if (wahl.startsWith("Wechsel")) {
-      const k = await waehlen("Wie oft soll der Spruch wechseln?", Object.keys(INTERVALLE));
-      if (k) schreiben("einstellungen", { ...einst, stunden: INTERVALLE[k] });
-    } else if (wahl.startsWith("Farbe")) {
-      const k = await waehlen("Farbe", Object.keys(FARBEN));
-      if (k) schreiben("einstellungen", { ...einst, farbe: k });
-    } else if (wahl.startsWith("Name")) {
-      const k = await eingeben("Dein Name", "Steht klein über dem Spruch. Leer lassen für keinen Namen.", einst.name);
-      if (k !== null) schreiben("einstellungen", { ...einst, name: k });
-    } else if (wahl.startsWith("Eigenen")) {
-      const k = await eingeben("Eigener Spruch", "Kurze Sätze passen am besten auf den Sperrbildschirm.", "");
-      if (k) schreiben("eigene", [...eigene, k]);
-    } else if (wahl.startsWith("Eigene Sprüche") && eigene.length) {
-      const k = await waehlen("Welchen löschen?", eigene);
-      if (k) schreiben("eigene", eigene.filter((x) => x !== k));
+async function menue() {
+  for (;;) {
+    const einst = einstellungen();
+    const daten = await laden(einst.sprache);
+    const eigene = lesen("eigene", []);
+    const [vorschau, name, neu, loeschen, meine, zurueck] = daten.menue;
+    const merken = (teil) => schreiben("einstellungen", { ...einst, ...teil });
+    const themen = { Alle: daten.alle, ...daten.themen, ...(eigene.length ? { Eigene: meine } : {}) };
+    const farben = Object.keys(FARBEN);
+
+    const wahl = await waehlen("Tagesfunke", [
+      vorschau,
+      `${daten.sprache}: ${SPRACHEN[einst.sprache]}`,
+      `${daten.thema}: ${themen[einst.kategorie] || daten.alle}`,
+      `${daten.wechsel}: ${daten.intervalle[STUNDEN.indexOf(einst.stunden)]}`,
+      `${daten.farbe}: ${daten.farben[farben.indexOf(einst.farbe)]}`,
+      `${name}: ${einst.name || "–"}`,
+      neu,
+      `${loeschen} (${eigene.length})`,
+    ], zurueck);
+
+    if (wahl === -1) return;
+    if (wahl === 0) {
+      await bauen(aktuellerSpruch(daten, einst, einst.kategorie), einst, "medium", daten).presentMedium();
+    } else if (wahl === 1) {
+      const i = await waehlen(daten.sprache, Object.values(SPRACHEN), zurueck);
+      if (i >= 0) merken({ sprache: Object.keys(SPRACHEN)[i] });
+    } else if (wahl === 2) {
+      const i = await waehlen(daten.thema, Object.values(themen), zurueck);
+      if (i >= 0) merken({ kategorie: Object.keys(themen)[i] });
+    } else if (wahl === 3) {
+      const i = await waehlen(daten.wechsel, daten.intervalle, zurueck);
+      if (i >= 0) merken({ stunden: STUNDEN[i] });
+    } else if (wahl === 4) {
+      const i = await waehlen(daten.farbe, daten.farben, zurueck);
+      if (i >= 0) merken({ farbe: farben[i] });
+    } else if (wahl === 5) {
+      const text = await eingeben(name, einst.name, daten);
+      if (text !== null) merken({ name: text });
+    } else if (wahl === 6) {
+      const text = await eingeben(neu, "", daten);
+      if (text) schreiben("eigene", [...eigene, text]);
+    } else if (wahl === 7 && eigene.length) {
+      const i = await waehlen(loeschen, eigene, zurueck);
+      if (i >= 0) schreiben("eigene", eigene.filter((_, n) => n !== i));
     }
   }
 }
 
-const daten = await sprueche();
 if (config.runsInWidget || config.runsInAccessoryWidget) {
-  const einst = { ...START, ...lesen("einstellungen", {}) };
+  const einst = einstellungen();
+  const daten = await laden(einst.sprache);
   const thema = (args.widgetParameter || einst.kategorie).trim(); // pro Widget ein eigenes Thema möglich
-  const liste = auswahl(daten, lesen("eigene", []), thema);
-  Script.setWidget(bauen(spruchFuer(liste, zeitfenster(new Date(), einst.stunden)), einst, config.widgetFamily || "small"));
+  Script.setWidget(bauen(aktuellerSpruch(daten, einst, thema), einst, config.widgetFamily || "small", daten));
 } else {
-  await menue(daten);
+  await menue();
 }
 Script.complete();
